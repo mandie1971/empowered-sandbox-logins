@@ -14,6 +14,7 @@ public with sharing class SandboxLoginSetup {
     public static final String PRINCIPAL = 'Default';
     public static final String ADMIN_PERMISSION_SET = 'Sandbox_Logins_Admin';
     public static final String USER_PERMISSION_SET = 'Sandbox_Logins_User';
+    public static final String REFRESH_CHECK_APP = 'Sandbox_Logins_Refresh_Check';
 
     /** What the checklist on the Setup Guide page shows. */
     public class Status {
@@ -31,6 +32,7 @@ public with sharing class SandboxLoginSetup {
         @AuraEnabled public Boolean certChecked = false;   // the sync has read production's login certificate
         @AuraEnabled public Boolean certReady = false;     // Identity Provider on, certificate not expired
         @AuraEnabled public Datetime certExpires;
+        @AuraEnabled public Boolean refreshCheckAppExists = false;
     }
 
     // ---------- Read: where are we? ----------
@@ -55,36 +57,56 @@ public with sharing class SandboxLoginSetup {
         s.certChecked = cert != null;
         s.certReady = cert != null && cert.daysLeft != null && cert.daysLeft >= 0;
         s.certExpires = cert == null ? null : cert.expires;
+        s.refreshCheckAppExists = ![
+            SELECT Id FROM AppMenuItem WHERE Name = :REFRESH_CHECK_APP LIMIT 1
+        ].isEmpty();
         return s;
     }
 
     // ---------- Write: the Connect button ----------
+    //
+    // Connect runs in three separate calls from the page, because Salesforce won't save
+    // a key into an External Credential created in the same transaction:
+    //   1. prepareConnect()  - creates the External Credential if it's missing
+    //   2. connect(key, sec) - saves the key and secret on it
+    //   3. finishConnect()   - creates the Named Credential and gives the Admin permission set access
+    // The page then calls SandboxLoginController.syncSandboxes() and turnOnNightly()
+    // (also separately: no callout after setup changes in one transaction).
 
-    /**
-     * Creates whatever is missing and saves the key and secret.
-     * The page then calls SandboxLoginController.syncSandboxes() and turnOnNightly()
-     * separately, because Salesforce won't make a callout after setup changes
-     * in the same transaction.
-     */
+    @AuraEnabled
+    public static Status prepareConnect() {
+        try {
+            if (principalIds().isEmpty()) {
+                createExternalCredential(URL.getOrgDomainUrl().toExternalForm() + '/services/oauth2/token');
+            }
+        } catch (Exception e) {
+            throw auraError('Setup stopped while creating the External Credential: ' + e.getMessage());
+        }
+        return getStatus();
+    }
+
     @AuraEnabled
     public static Status connect(String clientId, String clientSecret) {
         if (String.isBlank(clientId) || String.isBlank(clientSecret)) {
             throw auraError('Paste both the Consumer Key and the Consumer Secret.');
         }
         try {
-            String tokenUrl = URL.getOrgDomainUrl().toExternalForm() + '/services/oauth2/token';
-            if (principalIds().isEmpty()) {
-                createExternalCredential(tokenUrl);
-            }
             saveKeyAndSecret(clientId.trim(), clientSecret.trim());
+        } catch (Exception e) {
+            throw auraError('Setup stopped while saving the key and secret: ' + e.getMessage());
+        }
+        return getStatus();
+    }
+
+    @AuraEnabled
+    public static Status finishConnect() {
+        try {
             if ([SELECT Id FROM NamedCredential WHERE DeveloperName = :CREDENTIAL LIMIT 1].isEmpty()) {
                 createNamedCredential(URL.getOrgDomainUrl().toExternalForm());
             }
             grantAccess();
-        } catch (AuraHandledException e) {
-            throw e;
         } catch (Exception e) {
-            throw auraError('Setup stopped: ' + e.getMessage());
+            throw auraError('Setup stopped while creating the Named Credential: ' + e.getMessage());
         }
         return getStatus();
     }
@@ -148,8 +170,13 @@ public with sharing class SandboxLoginSetup {
 
         try {
             ConnectApi.NamedCredentials.createCredential(input);
-        } catch (Exception alreadySaved) {
-            ConnectApi.NamedCredentials.updateCredential(input);
+        } catch (Exception createFailed) {
+            // Saved before? Then update it. If that fails too, the create error is the useful one.
+            try {
+                ConnectApi.NamedCredentials.updateCredential(input);
+            } catch (Exception updateFailed) {
+                throw createFailed;
+            }
         }
     }
 

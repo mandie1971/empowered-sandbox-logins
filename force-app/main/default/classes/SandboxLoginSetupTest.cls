@@ -42,11 +42,9 @@ private class SandboxLoginSetupTest {
     // that each step runs up to the Salesforce call and that errors come back readable.
     @IsTest
     static void connectReportsSetupErrorsReadably() {
-        try {
-            SandboxLoginSetup.connect('fake-key', 'fake-secret');
-        } catch (AuraHandledException e) {
-            Assert.isFalse(String.isBlank(e.getMessage()));
-        }
+        try { SandboxLoginSetup.prepareConnect(); } catch (AuraHandledException e) { Assert.isFalse(String.isBlank(e.getMessage())); }
+        try { SandboxLoginSetup.connect('fake-key', 'fake-secret'); } catch (AuraHandledException e) { Assert.isFalse(String.isBlank(e.getMessage())); }
+        try { SandboxLoginSetup.finishConnect(); } catch (AuraHandledException e) { Assert.isFalse(String.isBlank(e.getMessage())); }
     }
 
     @IsTest

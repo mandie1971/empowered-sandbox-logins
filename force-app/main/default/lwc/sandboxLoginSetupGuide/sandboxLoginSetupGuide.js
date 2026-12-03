@@ -1,7 +1,9 @@
 import { LightningElement } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import getStatus from '@salesforce/apex/SandboxLoginSetup.getStatus';
+import prepareConnect from '@salesforce/apex/SandboxLoginSetup.prepareConnect';
 import connect from '@salesforce/apex/SandboxLoginSetup.connect';
+import finishConnect from '@salesforce/apex/SandboxLoginSetup.finishConnect';
 import turnOnNightly from '@salesforce/apex/SandboxLoginSetup.turnOnNightly';
 import syncSandboxes from '@salesforce/apex/SandboxLoginController.syncSandboxes';
 import LOGO from '@salesforce/resourceUrl/ESL_FullLogo';
@@ -105,9 +107,18 @@ export default class SandboxLoginSetupGuide extends LightningElement {
         return this.status && !this.status.certChecked && !this.allReady;
     }
 
-    /** "Don't see the app?" only while the key and secret have never been saved. */
-    get showMissingAppNote() {
-        return !this.connected;
+    /** "Create the app" steps only when the Sandbox Logins Refresh Check app doesn't exist yet. */
+    get showCreateAppSteps() {
+        return this.status && !this.status.refreshCheckAppExists;
+    }
+
+    // Step numbers continue after "Create the app" when those steps show.
+    get runAsStart() {
+        return this.showCreateAppSteps ? 5 : 1;
+    }
+
+    get copyKeyStart() {
+        return this.runAsStart + 2;
     }
 
     get doneCount() {
@@ -134,7 +145,11 @@ export default class SandboxLoginSetupGuide extends LightningElement {
     async handleConnect() {
         this.isWorking = true;
         try {
+            // Three separate calls: Salesforce won't save a key into an External Credential
+            // created in the same transaction.
+            this.status = await prepareConnect();
             this.status = await connect({ clientId: this.clientId, clientSecret: this.clientSecret });
+            this.status = await finishConnect();
             this.clientSecret = '';
             this.lastSyncMessage = await syncSandboxes();
             this.status = await turnOnNightly();

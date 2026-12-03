@@ -185,3 +185,16 @@ p {
 .state-todo {
     color: #8c4b02;
 }
+
+.step-group {
+    margin: 10px 0 2px;
+    font-weight: 600;
+    color: var(--esl-night);
+}
+.numbered {
+    margin: 0 0 6px 1.5rem;
+    list-style: decimal;
+}
+.numbered li {
+    margin-bottom: 0.2rem;
+}

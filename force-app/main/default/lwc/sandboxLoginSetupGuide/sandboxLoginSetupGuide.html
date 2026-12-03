@@ -64,25 +64,7 @@
                         <span class={userRow.stateClass}>{userRow.stateText}</span>
                     </div>
 
-                    <!-- Row 3: Identity Provider -->
-                    <div class="setup-row">
-                        <span class={idpRow.boxClass} aria-hidden="true"></span>
-                        <div class="row-body">
-                            <p class="row-title">Identity Provider is on, with a certificate that isn't expired</p>
-                            <template lwc:if={idpRow.open}>
-                                <ul class="steps">
-                                    <li>Setup &gt; <b>Identity Provider</b> &gt; <b>Enable Identity Provider</b> (or <b>Edit</b>)</li>
-                                    <li>Pick a certificate that won't expire soon &gt; Save</li>
-                                </ul>
-                                <template lwc:if={idpWaitsForKey}>
-                                    <p class="row-note">This checks itself once the key and secret are saved.</p>
-                                </template>
-                            </template>
-                        </div>
-                        <span class={idpRow.stateClass}>{idpRow.stateText}</span>
-                    </div>
-
-                    <!-- Row 4: Key and secret -->
+                    <!-- Row 3: Key and secret -->
                     <div class="setup-row">
                         <span class={keyRow.boxClass} aria-hidden="true"></span>
                         <div class="row-body">
@@ -107,13 +89,35 @@
                             </template>
 
                             <template lwc:if={showConnectForm}>
-                                <ul class="steps">
-                                    <li>Setup &gt; <b>External Client App Manager</b> &gt; <b>Sandbox Logins Refresh Check</b></li>
-                                    <li><b>Policies</b> tab &gt; Edit &gt; check <b>Enable Client Credentials Flow</b></li>
-                                    <li>Set <b>Run As</b> to an admin (you is fine; they need Modify Metadata Through Metadata API Functions and Customize Application) &gt; Save</li>
+                                <p class="row-note"><b>Is this safe?</b> Yes. Despite the name, nothing here is external. "External Client App" is just Salesforce's name for this kind of setting. This one is Local (it exists only in this org), and the only thing it connects to is this same org, so the nightly sync can read your sandbox list. The key and secret are stored encrypted in a Named Credential and never leave Salesforce.</p>
+
+                                <template lwc:if={showCreateAppSteps}>
+                                    <p class="step-group">Create the app</p>
+                                    <ol class="numbered">
+                                        <li>Setup &gt; <b>External Client App Manager</b> &gt; <b>New External Client App</b></li>
+                                        <li>Name it <code>Sandbox Logins Refresh Check</code>, add your email, Distribution State <b>Local</b></li>
+                                        <li>Open <b>API (Enable OAuth Settings)</b> &gt; check <b>Enable OAuth</b>:
+                                            <ul class="steps">
+                                                <li>Callback URL <code>https://login.salesforce.com/services/oauth2/success</code></li>
+                                                <li>Scope <b>Manage user data via APIs (api)</b></li>
+                                                <li>Check <b>Enable Client Credentials Flow</b></li>
+                                            </ul>
+                                        </li>
+                                        <li>Click <b>Create</b>. You land on the new app's page.</li>
+                                    </ol>
+                                </template>
+
+                                <p class="step-group">Let it run as you</p>
+                                <ol class="numbered" start={runAsStart}>
+                                    <li>On the <b>Sandbox Logins Refresh Check</b> app's page (Setup &gt; External Client App Manager), open the <b>Policies</b> tab &gt; <b>Edit</b></li>
+                                    <li>Under OAuth Policies, check <b>Enable Client Credentials Flow</b> and set <b>Run As</b> to yourself (they need Modify Metadata Through Metadata API Functions and Customize Application) &gt; <b>Save</b></li>
+                                </ol>
+
+                                <p class="step-group">Copy the key and secret</p>
+                                <ol class="numbered" start={copyKeyStart}>
                                     <li><b>Settings</b> tab &gt; OAuth Settings &gt; <b>Consumer Key and Secret</b> (Salesforce may email you a code)</li>
-                                    <li>Paste them below and click <b>Connect</b></li>
-                                </ul>
+                                    <li>Paste both below and click <b>Connect</b></li>
+                                </ol>
                                 <div class="slds-grid slds-wrap slds-gutters_x-small slds-grid_vertical-align-end">
                                     <div class="slds-col slds-size_1-of-1 slds-medium-size_5-of-12">
                                         <lightning-input label="Consumer Key" value={clientId} onchange={handleIdChange}></lightning-input>
@@ -128,20 +132,28 @@
                                 <template lwc:if={isWorking}>
                                     <p class="row-note">Working… this takes a few seconds.</p>
                                 </template>
-                                <template lwc:if={showMissingAppNote}>
-                                    <div class="tip">
-                                        <p class="tip-title">Don't see Sandbox Logins Refresh Check in the list?</p>
-                                        <ul class="steps">
-                                            <li><b>New External Client App</b>: name <code>Sandbox Logins Refresh Check</code>, Distribution State <b>Local</b></li>
-                                            <li>Check <b>Enable OAuth</b> before you click Create: Callback URL <code>https://login.salesforce.com/services/oauth2/success</code>, OAuth Start URL <code>{orgDomain}</code>, scope <b>Manage user data via APIs (api)</b>, check <b>Enable Client Credentials Flow</b></li>
-                                            <li>Create, then do the steps above</li>
-                                        </ul>
-                                    </div>
-                                </template>
                             </template>
                         </div>
                         <span class={keyRow.stateClass}>{keyRow.stateText}</span>
                     </div>
+                    <!-- Row 4: Identity Provider (checked by the sync, so after the key row) -->
+                    <div class="setup-row">
+                        <span class={idpRow.boxClass} aria-hidden="true"></span>
+                        <div class="row-body">
+                            <p class="row-title">Identity Provider is on, with a certificate that isn't expired</p>
+                            <template lwc:if={idpRow.open}>
+                                <ul class="steps">
+                                    <li>Setup &gt; <b>Identity Provider</b> &gt; <b>Enable Identity Provider</b> (or <b>Edit</b>)</li>
+                                    <li>Pick a certificate that won't expire soon &gt; Save</li>
+                                </ul>
+                                <template lwc:if={idpWaitsForKey}>
+                                    <p class="row-note"><b>Can't check yet.</b> Save the key and secret above, then this checks itself.</p>
+                                </template>
+                            </template>
+                        </div>
+                        <span class={idpRow.stateClass}>{idpRow.stateText}</span>
+                    </div>
+
                 </template>
                 <template lwc:else>
                     <lightning-spinner size="small" alternative-text="Loading"></lightning-spinner>
