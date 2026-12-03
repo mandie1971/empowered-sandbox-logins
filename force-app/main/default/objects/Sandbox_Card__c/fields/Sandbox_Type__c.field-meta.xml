@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sandbox_Type__c</fullName>
+    <label>Sandbox Type</label>
+    <description>Filled in by sync from production (DEVELOPER, DEVELOPER_PRO, PARTIAL, FULL). Also used when starting a refresh.</description>
+    <type>Text</type>
+    <length>40</length>
+    <required>false</required>
+</CustomField>

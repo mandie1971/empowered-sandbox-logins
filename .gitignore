@@ -1,0 +1,12 @@
+.sf/
+.sfdx/
+node_modules/
+.DS_Store
+
+# Private to this org / working notes (not published)
+HANDOFF.md
+org-specific/
+tooling.txt
+coverage/
+design-backups/
+.claude/

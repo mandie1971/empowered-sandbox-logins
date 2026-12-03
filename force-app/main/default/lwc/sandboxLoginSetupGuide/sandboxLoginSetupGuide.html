@@ -1,0 +1,228 @@
+<template>
+    <lightning-card>
+        <div class="slds-p-horizontal_medium">
+
+            <!-- ===== Brand ===== -->
+            <div class="brand-header slds-media slds-media_center slds-m-bottom_medium">
+                <div class="slds-media__figure slds-m-right_large">
+                    <div class="logo" style={logoStyle} role="img" aria-label="agency llc logo: empowered. by design."></div>
+                </div>
+                <div class="slds-media__body">
+                    <h1 class="slds-text-heading_large welcome">Empowered Sandbox Logins</h1>
+                    <p class="slds-text-body_regular slds-m-top_x-small brand-subtitle">One-click logins from production into your sandboxes, with a card for each one that greys out after a refresh until it's re-linked.</p>
+                </div>
+            </div>
+
+            <!-- ===== One-time setup: checks itself ===== -->
+            <div class="setup-box slds-m-bottom_medium">
+                <div class="setup-head">
+                    <h2 class="setup-title">One-time setup for this org</h2>
+                    <template lwc:if={status}>
+                        <span class="setup-count">{doneCount} of 4 done · checks itself each time you open this page</span>
+                    </template>
+                </div>
+
+                <template lwc:if={status}>
+
+                    <!-- Row 1: Admin permission set -->
+                    <div class="setup-row">
+                        <span class={adminRow.boxClass} aria-hidden="true"></span>
+                        <div class="row-body">
+                            <p class="row-title">Admins have the Admin permission set</p>
+                            <template lwc:if={adminRow.open}>
+                                <ul class="steps">
+                                    <li>Setup &gt; <b>Permission Sets</b></li>
+                                    <li>Open <b>Empowered Sandbox Logins - Admin</b></li>
+                                    <li><b>Manage Assignments</b> &gt; add the admins who manage sandbox logins</li>
+                                </ul>
+                            </template>
+                        </div>
+                        <span class={adminRow.stateClass}>{adminRow.stateText}</span>
+                    </div>
+
+                    <!-- Row 2: User permission set -->
+                    <div class="setup-row">
+                        <span class={userRow.boxClass} aria-hidden="true"></span>
+                        <div class="row-body">
+                            <p class="row-title">Everyone else has the User permission set</p>
+                            <template lwc:if={userRow.open}>
+                                <ul class="steps">
+                                    <li>Setup &gt; <b>Permission Sets</b></li>
+                                    <li>Open <b>Empowered Sandbox Logins - User</b></li>
+                                    <li><b>Manage Assignments</b> &gt; add everyone who should see the Logins tab</li>
+                                </ul>
+                                <div class="tip">
+                                    <p class="tip-title">Optional: give it to people automatically, new users too</p>
+                                    <ul class="steps">
+                                        <li>Setup &gt; <b>User Management Settings</b> &gt; turn on <b>User Access Policies</b></li>
+                                        <li>Setup &gt; <b>User Access Policies</b> &gt; <b>New</b> (for example, everyone with a certain profile)</li>
+                                        <li>Turn on automation</li>
+                                    </ul>
+                                </div>
+                            </template>
+                        </div>
+                        <span class={userRow.stateClass}>{userRow.stateText}</span>
+                    </div>
+
+                    <!-- Row 3: Identity Provider -->
+                    <div class="setup-row">
+                        <span class={idpRow.boxClass} aria-hidden="true"></span>
+                        <div class="row-body">
+                            <p class="row-title">Identity Provider is on, with a certificate that isn't expired</p>
+                            <template lwc:if={idpRow.open}>
+                                <ul class="steps">
+                                    <li>Setup &gt; <b>Identity Provider</b> &gt; <b>Enable Identity Provider</b> (or <b>Edit</b>)</li>
+                                    <li>Pick a certificate that won't expire soon &gt; Save</li>
+                                </ul>
+                                <template lwc:if={idpWaitsForKey}>
+                                    <p class="row-note">This checks itself once the key and secret are saved.</p>
+                                </template>
+                            </template>
+                        </div>
+                        <span class={idpRow.stateClass}>{idpRow.stateText}</span>
+                    </div>
+
+                    <!-- Row 4: Key and secret -->
+                    <div class="setup-row">
+                        <span class={keyRow.boxClass} aria-hidden="true"></span>
+                        <div class="row-body">
+                            <p class="row-title">Key and secret saved for the Sandbox Logins Refresh Check app</p>
+
+                            <template lwc:if={allReady}>
+                                <template lwc:if={status.nextRun}>
+                                    <p class="row-note">Sandboxes sync every night on their own. Next sync:
+                                        <lightning-formatted-date-time value={status.nextRun} month="short" day="numeric" hour="numeric" minute="2-digit"></lightning-formatted-date-time>
+                                    </p>
+                                </template>
+                            </template>
+                            <template lwc:elseif={connected}>
+                                <p class="row-note"><b>Almost there.</b> Click <b>Run a test sync</b> to finish (do this after every update).</p>
+                            </template>
+
+                            <template lwc:if={connected}>
+                                <div class="slds-m-top_x-small">
+                                    <lightning-button label="Run a test sync" onclick={handleTestSync} disabled={isWorking} class="slds-m-right_x-small"></lightning-button>
+                                    <lightning-button variant="base" label="Change the key and secret" onclick={toggleReconnect}></lightning-button>
+                                </div>
+                            </template>
+
+                            <template lwc:if={showConnectForm}>
+                                <ul class="steps">
+                                    <li>Setup &gt; <b>External Client App Manager</b> &gt; <b>Sandbox Logins Refresh Check</b></li>
+                                    <li><b>Policies</b> tab &gt; Edit &gt; check <b>Enable Client Credentials Flow</b></li>
+                                    <li>Set <b>Run As</b> to an admin (you is fine; they need Modify Metadata Through Metadata API Functions and Customize Application) &gt; Save</li>
+                                    <li><b>Settings</b> tab &gt; OAuth Settings &gt; <b>Consumer Key and Secret</b> (Salesforce may email you a code)</li>
+                                    <li>Paste them below and click <b>Connect</b></li>
+                                </ul>
+                                <div class="slds-grid slds-wrap slds-gutters_x-small slds-grid_vertical-align-end">
+                                    <div class="slds-col slds-size_1-of-1 slds-medium-size_5-of-12">
+                                        <lightning-input label="Consumer Key" value={clientId} onchange={handleIdChange}></lightning-input>
+                                    </div>
+                                    <div class="slds-col slds-size_1-of-1 slds-medium-size_5-of-12">
+                                        <lightning-input type="password" label="Consumer Secret" value={clientSecret} onchange={handleSecretChange}></lightning-input>
+                                    </div>
+                                    <div class="slds-col slds-size_1-of-1 slds-medium-size_2-of-12">
+                                        <lightning-button variant="brand" label="Connect" onclick={handleConnect} disabled={connectDisabled}></lightning-button>
+                                    </div>
+                                </div>
+                                <template lwc:if={isWorking}>
+                                    <p class="row-note">Working… this takes a few seconds.</p>
+                                </template>
+                                <template lwc:if={showMissingAppNote}>
+                                    <div class="tip">
+                                        <p class="tip-title">Don't see Sandbox Logins Refresh Check in the list?</p>
+                                        <ul class="steps">
+                                            <li><b>New External Client App</b>: name <code>Sandbox Logins Refresh Check</code>, Distribution State <b>Local</b></li>
+                                            <li>Check <b>Enable OAuth</b> before you click Create: Callback URL <code>https://login.salesforce.com/services/oauth2/success</code>, OAuth Start URL <code>{orgDomain}</code>, scope <b>Manage user data via APIs (api)</b>, check <b>Enable Client Credentials Flow</b></li>
+                                            <li>Create, then do the steps above</li>
+                                        </ul>
+                                    </div>
+                                </template>
+                            </template>
+                        </div>
+                        <span class={keyRow.stateClass}>{keyRow.stateText}</span>
+                    </div>
+                </template>
+                <template lwc:else>
+                    <lightning-spinner size="small" alternative-text="Loading"></lightning-spinner>
+                </template>
+            </div>
+
+            <lightning-accordion allow-multiple-sections-open>
+
+                <lightning-accordion-section name="how" label="How it works">
+                    <ul>
+                        <li>The <b>Logins</b> tab has one card per sandbox. <b>Log in</b> signs you in with your production login.</li>
+                        <li>A grey card has a badge that says why: <b>Not set up</b>, <b>Needs re-link</b>, <b>Needs activation</b>, <b>Needs new certificate</b> or <b>Refresh in progress</b>.</li>
+                        <li>Each grey card shows admins its own <b>Next steps</b>.</li>
+                    </ul>
+                </lightning-accordion-section>
+
+                <lightning-accordion-section name="access" label="Who can see what">
+                    <ul>
+                        <li>The app is only visible to people with one of its permission sets:
+                            <ul>
+                                <li><b>Empowered Sandbox Logins - Admin:</b> all tabs (Logins, Setup Guide, Sandbox Cards), plus the Sync sandboxes, Create a Login App, Test log in and Refresh sandbox buttons. <b>Give it only to the admins who manage sandbox logins.</b></li>
+                                <li><b>Empowered Sandbox Logins - User:</b> lets people see the login cards and use them to log in to sandboxes.</li>
+                            </ul>
+                        </li>
+                        <li>"Visible to" lists all Public Groups and decides who can see the card. People with View All Data can see all cards, no matter what is selected.</li>
+                        <li>Users created in production since the sandbox's last refresh can't log in using these cards yet. They will be able to after the sandbox's next refresh. (You can manually create a user in the sandbox and have them log in with username and password, if needed.)</li>
+                    </ul>
+                </lightning-accordion-section>
+
+                <lightning-accordion-section name="cert" label="Renew the certificate before it expires">
+                    <p>This is <b>production's</b> login certificate: production signs every sandbox login with it, and each sandbox keeps a copy. When it expires, every sandbox login stops working.</p>
+                    <p>The app watches it for you: the nightly sync reads which certificate production uses and when it expires. Admins see a <b>yellow banner</b> on the Logins page 60 days before (red at 14 days), and everyone with the Admin permission set gets an <b>email</b> 30 days and 7 days before. To renew:</p>
+                    <ol>
+                        <li>Production: Setup &gt; <b>Certificate and Key Management</b> &gt; Create Self-Signed Certificate.</li>
+                        <li>Setup &gt; <b>Identity Provider</b> &gt; Edit &gt; pick the new certificate &gt; Save &gt; Download Certificate.</li>
+                        <li>In each sandbox, do one of these:
+                            <ul>
+                                <li>Single Sign-On Settings &gt; edit the Production SAML setting &gt; upload the new certificate file.</li>
+                                <li>Create the setting again with <b>New from Metadata File</b> (download production's SAML file from any card; it always has the current certificate).</li>
+                                <li>Run the optional script with <code>--sandbox-only</code>.</li>
+                            </ul>
+                        </li>
+                        <li>Cards linked before the switch show <b>Needs new certificate</b> until you update that sandbox, click <b>Test log in</b> and answer <b>Yes, I'm in</b>.</li>
+                    </ol>
+                </lightning-accordion-section>
+
+                <lightning-accordion-section name="script" label="Advanced (optional): link a sandbox with one command, or create a login app by hand">
+                    <p><b>Link a sandbox with one command.</b> For admins comfortable with the Salesforce CLI (<code>sf</code>). It does the same as a card's Next steps. You don't need it.</p>
+                    <ol>
+                        <li><a href={scriptUrl} download="link-sandbox.sh" target="_blank">Download link-sandbox.sh</a>. Mac/Linux: Terminal. Windows: Git Bash or WSL.</li>
+                        <li>Log in to both orgs once:
+                            <ul>
+                                <li><code>sf org login web --alias prod</code></li>
+                                <li><code>sf org login web --alias mysandbox --instance-url {exampleSandboxUrl}</code></li>
+                            </ul>
+                        </li>
+                        <li>Check first (changes nothing): <code>bash link-sandbox.sh --prod prod --sandbox mysandbox --dry-run</code></li>
+                        <li>Then run it without <code>--dry-run</code>. It lists every change and waits for you to type <b>y</b>.</li>
+                    </ol>
+                    <ul>
+                        <li>What it does in the sandbox: adds the Remote Site Setting for production, creates or updates the Production SAML setting with the current certificate and turns on SAML.</li>
+                        <li>What it does in production: checks the sandbox's login app (or creates one), gives this app's permission sets access to it, puts its login link on the card and marks the card Ready.</li>
+                        <li>It never deletes anything, and running it again is safe.</li>
+                        <li>After a refresh, only the sandbox side needs redoing: add <code>--sandbox-only</code> to leave production alone.</li>
+                    </ul>
+                    <p class="slds-m-top_medium"><b>Create a login app by hand</b> (only if <b>Step 1: Create a Login App</b> on the card doesn't work):</p>
+                    <ul>
+                        <li>Setup &gt; <b>External Client App Manager</b> &gt; <b>New External Client App</b>: name it <code>Sandbox Login - SANDBOXNAME</code>, Distribution State <b>Local</b>, OAuth off.</li>
+                        <li>Turn on <b>SAML</b>:
+                            <ul>
+                                <li>Entity ID and ACS URL: the sandbox's plain URL, e.g. <code>{exampleSandboxUrl}</code></li>
+                                <li>Subject Type <b>User ID</b>, Name ID Format unspecified</li>
+                                <li>Issuer <code>{orgDomain}</code>, Signing Algorithm <b>SHA256</b></li>
+                            </ul>
+                        </li>
+                        <li>Create it, then Setup &gt; Permission Sets &gt; each Empowered Sandbox Logins permission set &gt; <b>External Client App Access</b> &gt; add it.</li>
+                        <li>Paste its <b>IdP-Initiated Login URL</b> into the card.</li>
+                    </ul>
+                </lightning-accordion-section>
+
+            </lightning-accordion>
+        </div>
+    </lightning-card>
+</template>

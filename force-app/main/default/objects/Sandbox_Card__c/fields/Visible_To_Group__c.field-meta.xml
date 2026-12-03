@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Visible_To_Group__c</fullName>
+    <label>Visible to Group</label>
+    <type>Text</type>
+    <length>80</length>
+    <required>false</required>
+    <unique>false</unique>
+    <externalId>false</externalId>
+    <trackHistory>false</trackHistory>
+    <description>Developer name of a public group that may see this card. Shares are written by SandboxCardSharing.</description>
+    <inlineHelpText>Developer name of a public group. Only that group (plus admins and the card owner) sees this card. Leave blank to show it to everyone who has the app.</inlineHelpText>
+</CustomField>

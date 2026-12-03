@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Last_Linked__c</fullName>
+    <label>Last Linked</label>
+    <description>When SAML SSO was last set up (or re-set up) in the sandbox and tested.</description>
+    <type>DateTime</type>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+</CustomField>

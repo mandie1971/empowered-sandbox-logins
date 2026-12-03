@@ -1,0 +1,267 @@
+<template>
+    <lightning-card>
+        <div class="slds-p-horizontal_medium">
+            <div class="brand-header slds-media slds-media_center slds-m-bottom_medium">
+                <div class="slds-media__figure slds-m-right_large">
+                    <div class="logo" style={logoStyle} role="img" aria-label="agency llc logo: empowered. by design."></div>
+                </div>
+                <div class="slds-media__body">
+                    <h1 class="slds-text-heading_large welcome">{title}</h1>
+                    <p class="slds-text-body_regular slds-m-top_x-small brand-subtitle">To log in to a sandbox, click <b>Log in</b> on its card below.</p>
+                </div>
+                <div class="slds-media__figure slds-media__figure_reverse slds-grid slds-grid_vertical-align-center">
+                    <template lwc:if={canManage}>
+                        <lightning-button
+                            class="slds-m-right_x-small"
+                            label="Sync sandboxes"
+                            icon-name="utility:sync"
+                            disabled={isChecking}
+                            onclick={handleSync}
+                        ></lightning-button>
+                    </template>
+                    <lightning-button-icon
+                        icon-name="utility:refresh"
+                        alternative-text="Reload cards"
+                        title="Reload cards"
+                        onclick={handleReload}
+            ></lightning-button-icon>
+                </div>
+            </div>
+
+            <template lwc:if={certBanner}>
+                <div class={certBanner.cssClass} role="alert">
+                    <lightning-icon icon-name={certBanner.icon} size="x-small" variant="inverse" class="slds-m-right_x-small"></lightning-icon>
+                    <h2>
+                        {certBanner.text}
+                        (<lightning-formatted-date-time value={certExpires} year="numeric" month="short" day="numeric"></lightning-formatted-date-time>)
+                        <a href="/lightning/n/Sandbox_Login_Setup"> Renew the certificate</a>
+                    </h2>
+                </div>
+            </template>
+
+            <template lwc:if={isLoading}>
+                <lightning-spinner alternative-text="Loading" size="small"></lightning-spinner>
+            </template>
+
+            <template lwc:if={errorMessage}>
+                <div class="slds-text-color_error slds-p-bottom_small">{errorMessage}</div>
+            </template>
+
+            <template lwc:if={isEmpty}>
+                <p class="slds-text-color_weak">
+                    No sandboxes yet. Open the Sandbox Cards tab and add one record per sandbox.
+                </p>
+            </template>
+
+            <div class="slds-grid slds-wrap slds-gutters_small">
+                <template for:each={cards} for:item="card">
+                    <div key={card.id} class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2 slds-large-size_1-of-3 slds-p-bottom_medium">
+                        <article class={card.cardClass}>
+                            <div class={card.bodyClass}>
+                                <div class="slds-grid slds-grid_align-spread slds-grid_vertical-align-center">
+                                    <h2 class="slds-text-heading_small slds-truncate" title={card.name}>{card.name}</h2>
+                                    <lightning-badge label={card.statusLabel} class={card.badgeClass}></lightning-badge>
+                                </div>
+
+                                <template lwc:if={card.description}>
+                                    <p class="slds-m-top_x-small">{card.description}</p>
+                                </template>
+
+                                <dl class="slds-list_horizontal slds-wrap slds-m-top_small slds-text-body_small">
+                                    <dt class="slds-item_label slds-text-color_weak">Sandbox:</dt>
+                                    <dd class="slds-item_detail">{card.sandboxLabel}</dd>
+                                    <template lwc:if={card.sandboxType}>
+                                        <dt class="slds-item_label slds-text-color_weak">Type:</dt>
+                                        <dd class="slds-item_detail">{card.sandboxType}</dd>
+                                    </template>
+                                    <dt class="slds-item_label slds-text-color_weak">Last refreshed:</dt>
+                                    <dd class="slds-item_detail">
+                                        <template lwc:if={card.lastRefreshed}>
+                                            <lightning-formatted-date-time value={card.lastRefreshed} year="numeric" month="short" day="numeric"></lightning-formatted-date-time>
+                                        </template>
+                                        <template lwc:else>Unknown</template>
+                                        <template lwc:if={card.refreshedBy}> by {card.refreshedBy}</template>
+                                    </dd>
+                                    <dt class="slds-item_label slds-text-color_weak">Last linked:</dt>
+                                    <dd class="slds-item_detail">
+                                        <template lwc:if={card.lastLinked}>
+                                            <lightning-formatted-date-time value={card.lastLinked} year="numeric" month="short" day="numeric"></lightning-formatted-date-time>
+                                        </template>
+                                        <template lwc:else>Never</template>
+                                    </dd>
+                                </dl>
+
+                                <template lwc:if={card.hint}>
+                                    <p class="slds-m-top_x-small slds-text-body_small slds-text-color_weak">{card.hint}</p>
+                                </template>
+                                <template lwc:if={card.showActivateLink}>
+                                    <p class="slds-m-top_xx-small slds-text-body_small">
+                                        <a href="/lightning/setup/DataManagementCreateTestInstance/home" target="_blank" rel="noopener">Open Sandboxes in Setup</a>
+                                    </p>
+                                </template>
+
+                                <div class="slds-m-top_small">
+                                    <lightning-button
+                                        class="login-button"
+                                        variant="brand"
+                                        label="Log in"
+                                        icon-name="utility:new_window"
+                                        icon-position="right"
+                                        disabled={card.loginDisabled}
+                                        data-url={card.loginUrl}
+                                        onclick={handleLogin}
+                                    ></lightning-button>
+                                </div>
+                            </div>
+
+                            <template lwc:if={canManage}>
+                                <div class="admin-actions slds-m-top_small slds-p-top_x-small">
+                                    <template lwc:if={card.showNextSteps}>
+                                        <div class="relink-steps slds-m-bottom_small slds-p-around_small slds-text-body_small">
+                                            <template lwc:if={card.askConfirm}>
+                                                <div class="confirm-login slds-m-bottom_small slds-p-around_x-small">
+                                                    <p class="slds-m-bottom_x-small">
+                                                        Production sent you to <b>{card.sandboxLabel}</b>
+                                                        (<lightning-formatted-date-time value={card.loginSentAt} month="short" day="numeric" hour="numeric" minute="2-digit"></lightning-formatted-date-time>).
+                                                        Did you land inside {card.sandboxLabel}?
+                                                    </p>
+                                                    <lightning-button variant="brand" label="Yes, I'm in" data-id={card.id} onclick={handleConfirmYes} class="slds-m-right_x-small"></lightning-button>
+                                                    <lightning-button label="No, I got an error" data-id={card.id} onclick={handleConfirmNo}></lightning-button>
+                                                </div>
+                                            </template>
+                                            <p class="slds-m-bottom_x-small"><b>Next steps</b></p>
+                                            <ol class="slds-list_ordered">
+                                                <template lwc:if={card.showCreateApp}>
+                                                    <li>
+                                                        Create this sandbox's login app in production:
+                                                        <div class="slds-m-vertical_xx-small">
+                                                            <lightning-button variant="brand" label="Step 1: Create a Login App" icon-name="utility:new"
+                                                                data-id={card.id} onclick={handleCreateApp} disabled={card.createAppDisabled}></lightning-button>
+                                                            <template lwc:if={card.creatingApp}>
+                                                                <span class="slds-m-left_small slds-text-color_weak">Creating it in production… 1–2 minutes. Keep this page open.</span>
+                                                            </template>
+                                                        </div>
+                                                    </li>
+                                                </template>
+                                                <template lwc:if={card.needsCert}>
+                                                    <li>
+                                                        Give the sandbox production's new certificate. In production: Setup &gt; <b>Identity Provider</b> &gt; <b>Download Certificate</b>.
+                                                        Then log in to <b>{card.sandboxLabel}</b> with its username and password &gt; <b>Single Sign-On Settings</b>
+                                                        <template lwc:if={card.ssoSetupUrl}>(<a href={card.ssoSetupUrl} target="_blank" rel="noopener">open it</a>)</template>
+                                                        &gt; edit the <b>Production</b> setting &gt; upload the file as the Identity Provider Certificate &gt; Save.
+                                                    </li>
+                                                </template>
+                                                <template lwc:if={card.needsSandboxSide}>
+                                                    <li>
+                                                        <b>Download production's SAML file</b> (you'll upload it to the sandbox in the next step):
+                                                        <div class="slds-m-vertical_xx-small">
+                                                            <lightning-button label="Download production's SAML file" icon-name="utility:download"
+                                                                onclick={handleDownloadMetadata} disabled={isDownloading}></lightning-button>
+                                                        </div>
+                                                    </li>
+                                                    <li>
+                                                        <b>Do these in the sandbox</b> ({card.sandboxLabel}; log in there with its own username and password):
+                                                        <ol class="slds-list_ordered slds-m-top_xx-small">
+                                                            <li>
+                                                                Open <b>Single Sign-On Settings</b>.
+                                                                <template lwc:if={card.ssoSetupUrl}>
+                                                                    <a href={card.ssoSetupUrl} target="_blank" rel="noopener"> Open it in {card.sandboxLabel}</a>
+                                                                </template>
+                                                            </li>
+                                                            <li>Click <b>Edit</b>, check <b>SAML Enabled</b>, and click <b>Save</b>.</li>
+                                                            <li>Click <b>New from Metadata File</b>, choose the file you just downloaded, and click <b>Create</b>.</li>
+                                                            <li>
+                                                                Before saving:
+                                                                <ul class="slds-list_dotted slds-m-top_xx-small">
+                                                                    <li><b>Change</b> <b>SAML Identity Type</b> → <b>Assertion contains the User ID from the User object</b></li>
+                                                                    <li>Name → <code>Production</code></li>
+                                                                </ul>
+                                                                <p class="slds-m-top_xx-small slds-text-color_weak">Already filled in correctly, just glance at them:</p>
+                                                                <ul class="slds-list_dotted">
+                                                                    <li>Entity ID → <code>{card.entityId}</code></li>
+                                                                    <li>SAML Identity Location → Identity is in the NameIdentifier element of the Subject statement</li>
+                                                                    <li>Request Signature Method → RSA-SHA256</li>
+                                                                </ul>
+                                                                Then click <b>Save</b>.
+                                                            </li>
+                                                        </ol>
+                                                        <p class="slds-m-top_xx-small slds-text-color_weak">
+                                                            Comfortable with the Salesforce CLI? One command does all of this:
+                                                            <a href={scriptUrl} download="link-sandbox.sh" target="_blank"> Download the script</a> ·
+                                                            <a href="/lightning/n/Sandbox_Login_Setup"> How to use it (Setup Guide &gt; Advanced)</a>
+                                                        </p>
+                                                    </li>
+                                                </template>
+                                                <li>
+                                                    Back here, test it:
+                                                    <template lwc:if={card.loginUrl}>
+                                                        <lightning-button label="Test log in" icon-name="utility:new_window" icon-position="right"
+                                                            data-url={card.loginUrl} onclick={handleLogin} class="slds-m-left_xx-small"></lightning-button>
+                                                    </template>
+                                                    <span class="slds-m-left_xx-small">When you come back to this page, it asks whether you got in.</span>
+                                                </li>
+                                            </ol>
+                                            <template lwc:if={card.showFailedHint}>
+                                                <p class="slds-m-top_x-small slds-text-color_error">
+                                                    An <b>SSO error</b> in the sandbox means its single sign-on setting doesn't match. Most often: <b>SAML Identity Type</b> isn't set to the User ID.
+                                                    In the sandbox, open Single Sign-On Settings &gt; <b>Production</b> &gt; Edit, set it to <b>Assertion contains the User ID from the User object</b>, Save, then Test log in again.
+                                                    <br/>Settings all correct? Then your user may not exist in this sandbox: only people who were already users in production when the sandbox
+                                                    was last created or refreshed can log in this way. Newer users get in after the sandbox's next refresh.
+                                                </p>
+                                            </template>
+                                            <p class="slds-m-top_x-small slds-text-color_weak">
+                                                Lands on the sandbox's normal login page, or "not authorized"?
+                                                <template lwc:if={card.showCreateApp}>Click <b>Step 1: Create a Login App</b> again: if the app already exists, it just fixes its access.</template>
+                                                <template lwc:elseif={card.showFixAccess}>Click <b>Fix login app access</b> below.</template>
+                                                <template lwc:elseif={card.loginUrl}>Check that the Empowered Sandbox Logins permission sets have access to the sandbox's login app (Setup &gt; Permission Sets &gt; each one &gt; External Client App Access, or App Manager for older connected apps).</template>
+                                                <template lwc:else>Create the login app first (step 1).</template>
+                                            </p>
+                                        </div>
+                                    </template>
+                                    <template lwc:if={card.showRefreshNote}>
+                                        <p class="slds-m-bottom_x-small slds-text-body_small slds-text-color_weak">Wait for the refresh to finish; then the next steps show here.</p>
+                                    </template>
+                                    <lightning-button label="Refresh sandbox" icon-name="utility:refresh" data-id={card.id}
+                                        onclick={handleAskRefresh} disabled={card.refreshDisabled}></lightning-button>
+                                    <template lwc:if={card.showFixAccess}>
+                                        <div class="slds-m-top_x-small">
+                                            <lightning-button variant="base" label="Fix login app access" icon-name="utility:key"
+                                                data-id={card.id} onclick={handleCreateApp} disabled={card.createAppDisabled}></lightning-button>
+                                            <template lwc:if={card.creatingApp}>
+                                                <span class="slds-m-left_small slds-text-body_small slds-text-color_weak">Checking…</span>
+                                            </template>
+                                        </div>
+                                    </template>
+                                    <lightning-combobox
+                                        class="slds-m-top_x-small"
+                                        label="Visible to"
+                                        value={card.groupValue}
+                                        options={groupOptions}
+                                        data-id={card.id}
+                                        onchange={handleGroupChange}
+                                    ></lightning-combobox>
+                                    <template lwc:if={card.confirmingRefresh}>
+                                        <div class="confirm-refresh slds-m-top_small slds-p-around_small">
+                                            <p class="slds-text-color_error slds-m-bottom_x-small">
+                                                <b>This wipes {card.sandboxName}</b> and replaces it with a fresh copy of production. Anything not in production is lost.
+                                            </p>
+                                            <p class="slds-m-bottom_x-small">
+                                                When the copy finishes, {card.sandboxName} will automatically Activate. Its login will need to be reconnected – this card will walk you through each step. It takes about two minutes.
+                                            </p>
+                                            <lightning-input label={card.confirmLabel} value={confirmText} onchange={handleConfirmText}></lightning-input>
+                                            <div class="slds-m-top_x-small">
+                                                <lightning-button variant="destructive" label="Refresh now" data-id={card.id}
+                                                    onclick={handleRefreshNow} disabled={card.refreshNowDisabled} class="slds-m-right_x-small"></lightning-button>
+                                                <lightning-button label="Cancel" onclick={handleCancelRefresh}></lightning-button>
+                                            </div>
+                                        </div>
+                                    </template>
+                                </div>
+                            </template>
+                        </article>
+                    </div>
+                </template>
+            </div>
+        </div>
+    </lightning-card>
+</template>

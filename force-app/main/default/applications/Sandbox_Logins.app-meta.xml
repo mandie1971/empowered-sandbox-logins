@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <brand>
+        <headerColor>#0B5CAB</headerColor>
+        <logo>ESL_Logo</logo>
+        <logoVersion>1</logoVersion>
+        <shouldOverrideOrgTheme>false</shouldOverrideOrgTheme>
+    </brand>
+    <description>One-click logins from production into sandboxes. Only people with an Empowered Sandbox Logins permission set can see this app.</description>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <label>Empowered Sandbox Logins</label>
+    <navType>Standard</navType>
+    <tabs>Sandbox_Logins</tabs>
+    <tabs>Sandbox_Login_Setup</tabs>
+    <tabs>Sandbox_Card__c</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>

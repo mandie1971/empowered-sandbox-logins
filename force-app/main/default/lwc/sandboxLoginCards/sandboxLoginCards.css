@@ -1,0 +1,132 @@
+.sandbox-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.sandbox-card_inactive {
+    background: #f3f3f3;
+}
+
+/* The "greyed out" look. Admin buttons sit outside this, so they stay usable. */
+.greyed-out {
+    opacity: 0.55;
+    filter: grayscale(100%);
+}
+
+.admin-actions {
+    border-top: 1px solid #e5e5e5;
+}
+
+.confirm-refresh {
+    border: 1px solid #ea001e;
+    border-radius: 0.25rem;
+    background: #fef1ee;
+}
+
+/* Brand colors: purple on light backgrounds, cream in Salesforce dark mode. */
+.logo,
+.welcome {
+    --esl-brand: light-dark(#18062c, #fffaea);
+}
+
+/* The logo PNG (492 x 600) is a stencil filled with the brand color. */
+.logo {
+    display: block;
+    height: 6rem;
+    width: 5rem;
+    background-color: var(--esl-brand);
+    -webkit-mask: var(--esl-logo) center / contain no-repeat;
+    mask: var(--esl-logo) center / contain no-repeat;
+}
+
+.welcome {
+    color: var(--esl-brand);
+}
+
+.relink-steps {
+    border-radius: 8px;
+    background: #eef9f9;
+    color: var(--esl-night);
+}
+
+.confirm-login {
+    border: 1px solid var(--esl-sky);
+    border-left: 4px solid var(--esl-sky);
+    border-radius: 0.25rem;
+    background: var(--esl-aqua);
+    color: #181818;
+}
+
+/* ===== Branding (brand guide): #18062C dark, #FFCC52 gold, #FFFAEA cream, #74CBF0 sky, #C7EDED pale aqua =====
+   Gold, sky and aqua are only used as backgrounds and edges, never as text on a light background. */
+:host {
+    --esl-night: #18062c;
+    --esl-night-hover: #3a2552;
+    --esl-gold: #ffcc52;
+    --esl-gold-hover: #f0b52e;
+    --esl-cream: #fffaea;
+    --esl-sky: #74cbf0;
+    --esl-aqua: #c7eded;
+    /* Brand buttons (Create a Login App, Yes, I'm in): cream on dark, about 17:1 */
+    --slds-c-button-brand-color-background: var(--esl-night);
+    --slds-c-button-brand-color-border: var(--esl-night);
+    --slds-c-button-brand-text-color: var(--esl-cream);
+    --slds-c-button-brand-color-background-hover: var(--esl-night-hover);
+    --slds-c-button-brand-color-border-hover: var(--esl-night-hover);
+    --slds-c-button-brand-text-color-hover: var(--esl-cream);
+    --slds-c-button-brand-color-background-active: var(--esl-night-hover);
+}
+
+/* Header: warm white #FFFEFB background, rounded corners, a gold #E6B84A line along the bottom; logo and title stay dark (#18062C). */
+.brand-header {
+    background: #fffefb;
+    border-radius: 14px;
+    border-bottom: 3px solid #e6b84a;
+    padding: 18px 24px;
+}
+.brand-header .logo,
+.brand-header .welcome {
+    --esl-brand: var(--esl-night);
+}
+.brand-header .brand-subtitle {
+    color: #3d3248;
+}
+
+/* Cards: softer rounded corners, warm white background on every card. */
+.sandbox-card,
+.sandbox-card.sandbox-card_inactive {
+    border-radius: 10px;
+    background-color: #fffefb !important; /* beats slds-theme_default's white */
+}
+
+/* Ready cards get a dark top edge. Greyed-out cards keep their grey look. */
+.sandbox-card_ready {
+    border-top: 4px solid var(--esl-night);
+}
+
+/* Log in buttons: dark text on sky blue (about 10:1). */
+.login-button {
+    --slds-c-button-brand-color-background: var(--esl-sky);
+    --slds-c-button-brand-color-border: var(--esl-sky);
+    --slds-c-button-brand-text-color: var(--esl-night);
+    --slds-c-button-brand-color-background-hover: #57bde8;
+    --slds-c-button-brand-color-border-hover: #57bde8;
+    --slds-c-button-brand-text-color-hover: var(--esl-night);
+    --slds-c-button-brand-color-background-active: #57bde8;
+}
+
+/* Status badges, all dark text: Ready on cyan (about 15:1), needs-attention on soft gold, refresh on light sky. */
+.badge-ready {
+    --slds-c-badge-color-background: var(--esl-night);
+    --slds-c-badge-text-color: #fffaea;
+}
+.badge-attention {
+    --slds-c-badge-color-background: #fff0c2;
+    --slds-c-badge-text-color: var(--esl-night);
+}
+.badge-info {
+    --slds-c-badge-color-background: #e6f5fc;
+    --slds-c-badge-text-color: var(--esl-night);
+}

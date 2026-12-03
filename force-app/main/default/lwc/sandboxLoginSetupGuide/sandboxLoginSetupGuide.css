@@ -1,0 +1,187 @@
+code {
+    background: #f3f3f3;
+    padding: 0 0.25rem;
+    border-radius: 0.25rem;
+    word-break: break-all;
+}
+
+ol, ul {
+    margin-left: 1.5rem;
+}
+
+ol {
+    list-style: decimal;
+}
+
+ul {
+    list-style: disc;
+}
+
+li {
+    margin-bottom: 0.35rem;
+}
+
+p {
+    margin-bottom: 0.5rem;
+}
+
+.checklist {
+    list-style: none;
+    margin-left: 0;
+}
+
+/* Brand colors: purple on light backgrounds, cream in Salesforce dark mode. */
+.logo,
+.welcome {
+    --esl-brand: light-dark(#18062c, #fffaea);
+}
+
+/* The logo PNG (492 x 600) is a stencil filled with the brand color. */
+.logo {
+    display: block;
+    height: 6rem;
+    width: 5rem;
+    background-color: var(--esl-brand);
+    -webkit-mask: var(--esl-logo) center / contain no-repeat;
+    mask: var(--esl-logo) center / contain no-repeat;
+}
+
+.welcome {
+    color: var(--esl-brand);
+}
+
+/* ===== Branding (brand guide): #18062C dark, #FFCC52 gold, #FFFAEA cream, #74CBF0 sky, #C7EDED pale aqua =====
+   Gold, sky and aqua are only used as backgrounds and edges, never as text on a light background. */
+:host {
+    --esl-night: #18062c;
+    --esl-night-hover: #3a2552;
+    --esl-gold: #ffcc52;
+    --esl-gold-hover: #f0b52e;
+    --esl-cream: #fffaea;
+    --esl-sky: #74cbf0;
+    --esl-aqua: #c7eded;
+    /* Brand buttons (Create a Login App, Yes, I'm in): cream on dark, about 17:1 */
+    --slds-c-button-brand-color-background: var(--esl-night);
+    --slds-c-button-brand-color-border: var(--esl-night);
+    --slds-c-button-brand-text-color: var(--esl-cream);
+    --slds-c-button-brand-color-background-hover: var(--esl-night-hover);
+    --slds-c-button-brand-color-border-hover: var(--esl-night-hover);
+    --slds-c-button-brand-text-color-hover: var(--esl-cream);
+    --slds-c-button-brand-color-background-active: var(--esl-night-hover);
+}
+
+/* Header: warm white #FFFEFB background, rounded corners, a gold #E6B84A line along the bottom; logo and title stay dark (#18062C). */
+.brand-header {
+    background: #fffefb;
+    border-radius: 14px;
+    border-bottom: 3px solid #e6b84a;
+    padding: 18px 24px;
+}
+.brand-header .logo,
+.brand-header .welcome {
+    --esl-brand: var(--esl-night);
+}
+.brand-header .brand-subtitle {
+    color: #3d3248;
+}
+/* ===== One-time setup list: each row checks itself ===== */
+.setup-box {
+    border: 1px solid #dddbda;
+    border-radius: 10px;
+    padding: 18px 20px;
+}
+.setup-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+.setup-title {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    color: var(--esl-night);
+}
+.setup-count {
+    font-size: 0.8125rem;
+    color: #5c5c5c;
+}
+.setup-row {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 10px 0;
+    border-top: 1px solid #eeeeee;
+}
+.row-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+.row-title {
+    margin: 0;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--esl-night);
+}
+.row-note {
+    margin: 4px 0 0;
+    font-size: 0.8125rem;
+    color: #5c5c5c;
+}
+.steps {
+    margin: 6px 0 6px 1.25rem;
+    list-style: disc;
+}
+.steps li {
+    margin-bottom: 0.15rem;
+}
+.tip {
+    background: #eef9f9;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 8px;
+    font-size: 0.8125rem;
+}
+.tip-title {
+    margin: 0;
+    font-weight: 600;
+    color: var(--esl-night);
+}
+/* Checkbox: empty outline when not done, dark purple with a cream check when done. */
+.box {
+    flex: none;
+    width: 20px;
+    height: 20px;
+    margin-top: 1px;
+    border: 2px solid #8a8494;
+    border-radius: 5px;
+    background: #ffffff;
+    position: relative;
+}
+.box-done {
+    border-color: var(--esl-night);
+    background: var(--esl-night);
+}
+.box-done::after {
+    content: '';
+    position: absolute;
+    left: 5px;
+    top: 1px;
+    width: 6px;
+    height: 11px;
+    border: solid var(--esl-cream);
+    border-width: 0 2.5px 2.5px 0;
+    transform: rotate(45deg);
+}
+.state {
+    flex: none;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+.state-done {
+    color: #2e844a;
+}
+.state-todo {
+    color: #8c4b02;
+}

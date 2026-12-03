@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>IdP_Login_URL__c</fullName>
+    <label>IdP Login URL</label>
+    <description>The sandbox's SSO Login URL, e.g. https://acme--uat.sandbox.my.salesforce.com?so=00D... Changes on every refresh.</description>
+    <inlineHelpText>In the sandbox: Setup &gt; Single Sign-On Settings &gt; click the Production SAML setting &gt; under Endpoints, copy the Login URL. Paste the new one after every refresh.</inlineHelpText>
+    <type>Url</type>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+</CustomField>

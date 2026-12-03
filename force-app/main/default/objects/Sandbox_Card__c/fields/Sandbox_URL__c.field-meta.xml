@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sandbox_URL__c</fullName>
+    <label>Sandbox URL</label>
+    <description>The sandbox My Domain URL, e.g. https://acme--qa.sandbox.my.salesforce.com. Also its SAML Entity ID.</description>
+    <type>Url</type>
+    <required>false</required>
+    <trackHistory>true</trackHistory>
+</CustomField>

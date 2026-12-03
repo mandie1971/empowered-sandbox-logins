@@ -1,0 +1,18 @@
+<template>
+    <template lwc:if={canManage}>
+        <lightning-card title="Who can see this card" icon-name="utility:groups">
+            <div class="slds-p-horizontal_medium">
+                <lightning-combobox
+                    label="Visible to"
+                    value={value}
+                    options={options}
+                    disabled={isSaving}
+                    onchange={handleChange}
+                ></lightning-combobox>
+                <p class="slds-m-top_x-small slds-text-body_small slds-text-color_weak">
+                    Pick a public group to show this card only to that group (admins and the card's owner always see it).
+                </p>
+            </div>
+        </lightning-card>
+    </template>
+</template>
