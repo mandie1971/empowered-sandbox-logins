@@ -319,6 +319,62 @@ private class SandboxRefreshCheckerTest {
         Assert.isTrue([SELECT Refresh_In_Progress__c FROM Sandbox_Card__c WHERE Id = :qa.Id].Refresh_In_Progress__c);
     }
 
+    /** Answers the template lookup for a Partial Copy, then checks the template is sent with the refresh. */
+    private class FakePartial implements HttpCalloutMock {
+        String templateId;
+        Boolean refreshSent = false;
+        FakePartial(String templateId) {
+            this.templateId = templateId;
+        }
+        public HttpResponse respond(HttpRequest req) {
+            HttpResponse res = new HttpResponse();
+            if (req.getEndpoint().contains('_HttpMethod=PATCH')) {
+                Assert.isTrue(req.getBody().contains('"TemplateId":"' + templateId + '"'), req.getBody());
+                Assert.isTrue(req.getBody().contains('"ApexClassId":"01p000000000001AAA"'), req.getBody());
+                refreshSent = true;
+                res.setStatusCode(204);
+            } else {
+                res.setStatusCode(200);
+                res.setBody(JSON.serialize(new Map<String, Object>{
+                    'Id' => '0GQ000000000001AAA', 'TemplateId' => templateId, 'ApexClassId' => '01p000000000001AAA'
+                }));
+            }
+            return res;
+        }
+    }
+
+    @IsTest
+    static void startRefreshSendsThePartialCopyTemplate() {
+        Sandbox_Card__c qa = [SELECT Id FROM Sandbox_Card__c WHERE Name = 'QA'];
+        update new Sandbox_Card__c(Id = qa.Id, Sandbox_Type__c = 'PARTIAL', Sandbox_Info_Id__c = '0GQ000000000001AAA');
+        FakePartial fake = new FakePartial('1ps000000000001AAA');
+        Test.setMock(HttpCalloutMock.class, fake);
+        System.runAs(SandboxLoginTestData.admin()) {
+            Test.startTest();
+            SandboxRefreshChecker.startRefresh(qa.Id, 'qa');
+            Test.stopTest();
+        }
+        Assert.isTrue(fake.refreshSent);
+        Assert.isTrue([SELECT Refresh_In_Progress__c FROM Sandbox_Card__c WHERE Id = :qa.Id].Refresh_In_Progress__c);
+    }
+
+    @IsTest
+    static void startRefreshPartialCopyWithoutTemplateExplains() {
+        Sandbox_Card__c qa = [SELECT Id FROM Sandbox_Card__c WHERE Name = 'QA'];
+        update new Sandbox_Card__c(Id = qa.Id, Sandbox_Type__c = 'PARTIAL', Sandbox_Info_Id__c = '0GQ000000000001AAA');
+        Test.setMock(HttpCalloutMock.class, new FakePartial(null));
+        System.runAs(SandboxLoginTestData.admin()) {
+            Test.startTest();
+            try {
+                SandboxRefreshChecker.startRefresh(qa.Id, 'qa');
+                Assert.fail('Expected an error');
+            } catch (SandboxRefreshChecker.RefreshCheckException e) {
+                Assert.isTrue(e.getMessage().contains('no sandbox template'), e.getMessage());
+            }
+            Test.stopTest();
+        }
+    }
+
     @IsTest
     static void startRefreshReportsSalesforceErrors() {
         Sandbox_Card__c qa = [SELECT Id FROM Sandbox_Card__c WHERE Name = 'QA'];

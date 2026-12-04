@@ -340,16 +340,36 @@ public with sharing class SandboxRefreshChecker implements Queueable, Database.A
             throw new RefreshCheckException('Click Sync sandboxes first, so the card knows which sandbox to refresh.');
         }
 
+        Map<String, Object> body = new Map<String, Object>{
+            'LicenseType' => card.Sandbox_Type__c,
+            'AutoActivate' => true
+        };
+        // A Partial Copy refresh needs its sandbox template (a Full one may have one too), and
+        // Salesforce won't reuse it on its own. Read it (and any post-copy Apex class) and send them back.
+        if (card.Sandbox_Type__c == 'PARTIAL' || card.Sandbox_Type__c == 'FULL') {
+            Map<String, Object> info = (Map<String, Object>) JSON.deserializeUntyped(toolingGet(
+                '/services/data/' + API_VERSION + '/tooling/sobjects/SandboxInfo/' + card.Sandbox_Info_Id__c));
+            String templateId = (String) info.get('TemplateId');
+            if (String.isBlank(templateId) && card.Sandbox_Type__c == 'PARTIAL') {
+                throw new RefreshCheckException('This Partial Copy sandbox has no sandbox template, so it can\'t be '
+                    + 'refreshed from here. Refresh it from Setup > Sandboxes and pick a template.');
+            }
+            if (String.isNotBlank(templateId)) {
+                body.put('TemplateId', templateId);
+            }
+            String apexClassId = (String) info.get('ApexClassId');
+            if (String.isNotBlank(apexClassId)) {
+                body.put('ApexClassId', apexClassId);
+            }
+        }
+
         HttpRequest req = new HttpRequest();
         // Apex can't send PATCH directly; Salesforce accepts POST + _HttpMethod=PATCH.
         req.setEndpoint('callout:' + NAMED_CREDENTIAL + '/services/data/' + API_VERSION
             + '/tooling/sobjects/SandboxInfo/' + card.Sandbox_Info_Id__c + '?_HttpMethod=PATCH');
         req.setMethod('POST');
         req.setHeader('Content-Type', 'application/json');
-        req.setBody(System.JSON.serialize(new Map<String, Object>{
-            'LicenseType' => card.Sandbox_Type__c,
-            'AutoActivate' => true
-        }));
+        req.setBody(System.JSON.serialize(body));
         req.setTimeout(60000);
 
         HttpResponse res = new Http().send(req);
