@@ -269,12 +269,31 @@ public with sharing class SandboxLoginSetup {
     }
 
     /** True if at least one active user has this permission set. */
+    /** True if an active user has the permission set, directly or through a permission set group. */
+    @TestVisible
     private static Boolean isAssigned(String permissionSetName) {
-        return ![
-            SELECT Id FROM PermissionSetAssignment
-            WHERE PermissionSet.Name = :permissionSetName AND Assignee.IsActive = true
-            LIMIT 1
-        ].isEmpty();
+        return !assigneeIds(permissionSetName, 1).isEmpty();
+    }
+
+    /** Active users who have the permission set, directly or through a permission set group. */
+    public static Set<Id> assigneeIds(String permissionSetName, Integer maxRows) {
+        Set<Id> groupIds = new Set<Id>();
+        for (PermissionSetGroupComponent c : [
+            SELECT PermissionSetGroupId FROM PermissionSetGroupComponent
+            WHERE PermissionSet.Name = :permissionSetName
+        ]) {
+            groupIds.add(c.PermissionSetGroupId);
+        }
+        Set<Id> users = new Set<Id>();
+        for (PermissionSetAssignment a : [
+            SELECT AssigneeId FROM PermissionSetAssignment
+            WHERE (PermissionSet.Name = :permissionSetName OR PermissionSetGroupId IN :groupIds)
+              AND Assignee.IsActive = true
+            LIMIT :maxRows
+        ]) {
+            users.add(a.AssigneeId);
+        }
+        return users;
     }
 
     private static CronTrigger nightlyJob() {

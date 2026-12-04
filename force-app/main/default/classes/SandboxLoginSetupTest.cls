@@ -75,6 +75,19 @@ private class SandboxLoginSetupTest {
     }
 
     @IsTest
+    static void permissionSetThroughGroupCounts() {
+        PermissionSet ps = [SELECT Id FROM PermissionSet WHERE Name = :SandboxLoginSetup.USER_PERMISSION_SET];
+        PermissionSetGroup g = new PermissionSetGroup(DeveloperName = 'ESL_Test_Group', MasterLabel = 'ESL Test Group');
+        insert g;
+        insert new PermissionSetGroupComponent(PermissionSetGroupId = g.Id, PermissionSetId = ps.Id);
+        Test.calculatePermissionSetGroup(g.Id);
+        Id me = UserInfo.getUserId();
+        insert new PermissionSetAssignment(AssigneeId = me, PermissionSetGroupId = g.Id);
+        Assert.isTrue(SandboxLoginSetup.assigneeIds(SandboxLoginSetup.USER_PERMISSION_SET, 100).contains(me));
+        Assert.isTrue(SandboxLoginSetup.isAssigned(SandboxLoginSetup.USER_PERMISSION_SET));
+    }
+
+    @IsTest
     static void calloutsCheckNeverThrows() {
         Boolean enabled = SandboxLoginSetup.calloutsEnabled();
         Assert.isNotNull(enabled);

@@ -136,12 +136,10 @@ public without sharing class SandboxCertWatch {
     private static void emailAdmins(Info info, Integer days) {
         List<Messaging.SingleEmailMessage> emails = new List<Messaging.SingleEmailMessage>();
         String expiryDate = info.expires.format('MMMM d, yyyy');
-        for (PermissionSetAssignment a : [
-            SELECT AssigneeId FROM PermissionSetAssignment
-            WHERE PermissionSet.Name = :ADMIN_PERMISSION_SET AND Assignee.IsActive = true
-        ]) {
+        // Admins who have the permission set directly or through a permission set group.
+        for (Id adminId : SandboxLoginSetup.assigneeIds(ADMIN_PERMISSION_SET, 100)) {
             Messaging.SingleEmailMessage m = new Messaging.SingleEmailMessage();
-            m.setTargetObjectId(a.AssigneeId);
+            m.setTargetObjectId(adminId);
             m.setSaveAsActivity(false);
             m.setSubject('Sandbox logins stop working on ' + expiryDate + ' (' + days + ' days)');
             m.setPlainTextBody('Production\'s login certificate "' + info.name + '" expires on ' + expiryDate + '.\n'
