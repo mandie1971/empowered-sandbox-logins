@@ -99,12 +99,29 @@ export default class SandboxLoginSetupGuide extends LightningElement {
     }
 
     get keyRow() {
-        return this.row(this.allReady);
+        return this.row(this.connected);
     }
 
-    /** The certificate is read by the sync, which needs the key and secret first. */
+    get calloutsRow() {
+        return this.row(this.calloutsOn);
+    }
+
+    get calloutsOn() {
+        return this.status && this.status.calloutsOn;
+    }
+
+    /** The callouts setting is on the Named Credential, which Connect makes. */
+    get calloutsWaitsForKey() {
+        return !this.connected;
+    }
+
+    /** The certificate is read by the sync, which needs the key and secret and callouts first. */
     get idpWaitsForKey() {
-        return this.status && !this.status.certChecked && !this.allReady;
+        return this.status && !this.status.certChecked && !this.allReady && !this.connected;
+    }
+
+    get idpWaitsForCallouts() {
+        return this.status && !this.status.certChecked && !this.allReady && this.connected && !this.calloutsOn;
     }
 
     /** "Create the app" steps only when the Sandbox Logins Refresh Check app doesn't exist yet. */
@@ -123,7 +140,7 @@ export default class SandboxLoginSetupGuide extends LightningElement {
 
     get doneCount() {
         const s = this.status || {};
-        return [s.adminAssigned, s.userAssigned, s.certReady, s.allReady].filter(Boolean).length;
+        return [s.adminAssigned, s.userAssigned, this.connected, s.calloutsOn, s.certReady].filter(Boolean).length;
     }
 
     // ----- actions -----
@@ -151,6 +168,12 @@ export default class SandboxLoginSetupGuide extends LightningElement {
             this.status = await connect({ clientId: this.clientId, clientSecret: this.clientSecret });
             this.status = await finishConnect();
             this.clientSecret = '';
+            this.showReconnect = false;
+            if (!this.status.calloutsOn) {
+                // Salesforce makes the Named Credential with callouts off; the admin turns them on.
+                this.toast('Key and secret saved', 'Next: turn on callouts (the next row), then click Run a test sync.', 'info');
+                return;
+            }
             this.lastSyncMessage = await syncSandboxes();
             this.status = await turnOnNightly();
             this.showReconnect = false;

@@ -68,11 +68,11 @@ The "Sandbox Logins Refresh Check" External Client App isn't in the package eith
 
 One-time, in **production**.
 
-**Install version 1.0.1:**
-- Production: https://login.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000pextAAA
-- Sandbox (to try it first): https://test.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000pextAAA
+**Install version 1.0.2:**
+- Production: https://login.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000psJJAAY
+- Sandbox (to try it first): https://test.salesforce.com/packaging/installPackage.apexp?p0=04tfj000000psJJAAY
 
-Or with the CLI: `sf package install --package 04tfj000000pextAAA --security-type AdminsOnly --target-org <alias> --wait 20`
+Or with the CLI: `sf package install --package 04tfj000000psJJAAY --security-type AdminsOnly --target-org <alias> --wait 20`
 
 
 1. Install the package (or deploy `force-app`) into **production**. Choose **Install for Admins Only**.

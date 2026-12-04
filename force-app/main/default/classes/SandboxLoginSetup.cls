@@ -33,6 +33,7 @@ public with sharing class SandboxLoginSetup {
         @AuraEnabled public Boolean certReady = false;     // Identity Provider on, certificate not expired
         @AuraEnabled public Datetime certExpires;
         @AuraEnabled public Boolean refreshCheckAppExists = false;
+        @AuraEnabled public Boolean calloutsOn = false;    // "Enabled for Callouts" is checked on the Named Credential
     }
 
     // ---------- Read: where are we? ----------
@@ -47,6 +48,7 @@ public with sharing class SandboxLoginSetup {
             SELECT Id FROM NamedCredential WHERE DeveloperName = :CREDENTIAL LIMIT 1
         ].isEmpty();
         s.accessReady = hasAccess();
+        s.calloutsOn = s.namedCredentialReady && calloutsEnabled();
         CronTrigger job = nightlyJob();
         s.nightlyReady = job != null;
         s.nextRun = job == null ? null : job.NextFireTime;
@@ -120,6 +122,20 @@ public with sharing class SandboxLoginSetup {
             SandboxRefreshChecker.scheduleNightly();
         }
         return getStatus();
+    }
+
+    /**
+     * A Named Credential made from Apex starts with callouts turned off, and Apex can't turn
+     * them on, so an admin checks "Enabled for Callouts" by hand. This reads whether they did.
+     */
+    @TestVisible
+    private static Boolean calloutsEnabled() {
+        try {
+            ConnectApi.NamedCredential nc = ConnectApi.NamedCredentials.getNamedCredential(CREDENTIAL);
+            return nc != null && String.valueOf(nc.calloutStatus) == 'Enabled';
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     // ---------- The individual steps ----------

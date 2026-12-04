@@ -68,5 +68,15 @@ private class SandboxLoginSetupTest {
         if (!s.certChecked) {
             Assert.isFalse(s.certReady);
         }
+        // Callouts can only be on once the Named Credential exists.
+        if (!s.namedCredentialReady) {
+            Assert.isFalse(s.calloutsOn);
+        }
+    }
+
+    @IsTest
+    static void calloutsCheckNeverThrows() {
+        Boolean enabled = SandboxLoginSetup.calloutsEnabled();
+        Assert.isNotNull(enabled);
     }
 }

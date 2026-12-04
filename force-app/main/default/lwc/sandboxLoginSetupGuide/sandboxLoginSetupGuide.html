@@ -18,7 +18,7 @@
                 <div class="setup-head">
                     <h2 class="setup-title">One-time setup for this org</h2>
                     <template lwc:if={status}>
-                        <span class="setup-count">{doneCount} of 4 done · checks itself each time you open this page</span>
+                        <span class="setup-count">{doneCount} of 5 done · checks itself each time you open this page</span>
                     </template>
                 </div>
 
@@ -77,7 +77,7 @@
                                     </p>
                                 </template>
                             </template>
-                            <template lwc:elseif={connected}>
+                            <template lwc:elseif={calloutsOn}>
                                 <p class="row-note"><b>Almost there.</b> Click <b>Run a test sync</b> to finish (do this after every update).</p>
                             </template>
 
@@ -136,7 +136,24 @@
                         </div>
                         <span class={keyRow.stateClass}>{keyRow.stateText}</span>
                     </div>
-                    <!-- Row 4: Identity Provider (checked by the sync, so after the key row) -->
+                    <!-- Row 4: Callouts turned on (Salesforce makes the Named Credential with them off) -->
+                    <div class="setup-row">
+                        <span class={calloutsRow.boxClass} aria-hidden="true"></span>
+                        <div class="row-body">
+                            <p class="row-title">Callouts turned on</p>
+                            <template lwc:if={calloutsRow.open}>
+                                <ul class="steps">
+                                    <li>Setup &gt; <b>Named Credentials</b> &gt; <b>Sandbox Logins Tooling</b> &gt; <b>Edit</b></li>
+                                    <li>Check <b>Enabled for Callouts</b> &gt; <b>Save</b></li>
+                                </ul>
+                                <template lwc:if={calloutsWaitsForKey}>
+                                    <p class="row-note"><b>Can't do yet.</b> Save the key and secret above first.</p>
+                                </template>
+                            </template>
+                        </div>
+                        <span class={calloutsRow.stateClass}>{calloutsRow.stateText}</span>
+                    </div>
+                    <!-- Row 5: Identity Provider (checked by the sync, so after the callouts row) -->
                     <div class="setup-row">
                         <span class={idpRow.boxClass} aria-hidden="true"></span>
                         <div class="row-body">
@@ -148,6 +165,9 @@
                                 </ul>
                                 <template lwc:if={idpWaitsForKey}>
                                     <p class="row-note"><b>Can't check yet.</b> Save the key and secret above, then this checks itself.</p>
+                                </template>
+                                <template lwc:if={idpWaitsForCallouts}>
+                                    <p class="row-note"><b>Can't check yet.</b> Turn on callouts above, then click <b>Run a test sync</b>.</p>
                                 </template>
                             </template>
                         </div>
