@@ -159,10 +159,12 @@
                         <div class="row-body">
                             <p class="row-title">Identity Provider is on, with a certificate that isn't expired</p>
                             <template lwc:if={idpRow.open}>
-                                <ul class="steps">
+                                <ol class="numbered">
+                                    <li>Make the certificate first: Setup &gt; <b>Certificate and Key Management</b> &gt; <b>Create Self-Signed Certificate</b> &gt; name it (for example <code>IdP for Sandbox Logins</code>) &gt; <b>Save</b>. Skip this if you already have one that won't expire soon.</li>
                                     <li>Setup &gt; <b>Identity Provider</b> &gt; <b>Enable Identity Provider</b> (or <b>Edit</b>)</li>
-                                    <li>Pick a certificate that won't expire soon &gt; Save</li>
-                                </ul>
+                                    <li>Pick that certificate &gt; <b>Save</b></li>
+                                    <li>Click <b>Run a test sync</b> above, and this row ticks itself</li>
+                                </ol>
                                 <template lwc:if={idpWaitsForKey}>
                                     <p class="row-note"><b>Can't check yet.</b> Save the key and secret above, then this checks itself.</p>
                                 </template>

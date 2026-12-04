@@ -4,8 +4,8 @@
       "path": "force-app",
       "default": true,
       "package": "Empowered Sandbox Logins",
-      "versionName": "v1.0.2",
-      "versionNumber": "1.0.2.NEXT",
+      "versionName": "v1.0.3",
+      "versionNumber": "1.0.3.NEXT",
       "versionDescription": "One-click logins from production into your sandboxes, with a card for each sandbox that greys out after a refresh until it's re-linked.",
       "postInstallUrl": "https://github.com/mandie1971/empowered-sandbox-logins#install"
     }
@@ -18,6 +18,7 @@
     "Empowered Sandbox Logins": "0Hofj0000006LrNCAU",
     "Empowered Sandbox Logins@1.0.0-1": "04tfj000000peJZAAY",
     "Empowered Sandbox Logins@1.0.1-1": "04tfj000000pextAAA",
-    "Empowered Sandbox Logins@1.0.2-1": "04tfj000000psJJAAY"
+    "Empowered Sandbox Logins@1.0.2-1": "04tfj000000psJJAAY",
+    "Empowered Sandbox Logins@1.0.3-2": "04tfj000000pssnAAA"
   }
 }
